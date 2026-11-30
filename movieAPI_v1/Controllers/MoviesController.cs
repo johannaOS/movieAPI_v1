@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using movieAPI_v1.Models;
 using movieAPI_v1.Data;
 using movieAPI_v1.Mappers;
+using movieAPI_v1.DTOs;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -16,14 +17,18 @@ public class MoviesController : ControllerBase
 
     // GET: api/Movie
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Movies>>> GetMovie()
+    public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovie()
     {
-        return await _context.Movies.ToListAsync();
+        var movies = await _context.Movies.
+            AsNoTracking().
+            ToListAsync();
+        
+        return movies.Select(m => m.ToDto()).ToList();
     }
 
     // GET: api/Movie/5
     [HttpGet("{id}")]
-    public async Task<ActionResult<Movies>> GetMovie(int id)
+    public async Task<ActionResult<MovieDto>> GetMovie(int id)
     {
         var movie = await _context.Movies.FindAsync(id);
 
@@ -32,20 +37,25 @@ public class MoviesController : ControllerBase
             return NotFound();
         }
 
-        return movie;
+        return movie.ToDto();
     }
 
     // PUT: api/Movie/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{id}")]
-    public async Task<IActionResult> PutMovie(int? id, Movies movie)
+    public async Task<IActionResult> PutMovie(int? id, MovieUpdateDto dto)
     {
-        if (id != movie.Id)
+        var movie = await _context.Movies.FindAsync(id);
+
+        if (movie == null)
         {
-            return BadRequest();
+            return NotFound();
         }
 
-        _context.Entry(movie).State = EntityState.Modified;
+        movie.Title = dto.Title;
+        movie.Year = dto.Year;
+        movie.Genre = dto.Genre;
+        movie.Duration = dto.Duration;
 
         try
         {
@@ -69,12 +79,20 @@ public class MoviesController : ControllerBase
     // POST: api/Movie
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost]
-    public async Task<ActionResult<Movies>> PostMovie(Movies movie)
+    public async Task<ActionResult<MovieDto>> PostMovie(MovieCreateDto dto)
     {
+        var movie = new Movies
+        {
+            Title = dto.Title,
+            Year = dto.Year,
+            Genre = dto.Genre,
+            Duration = dto.Duration
+        };
+
         _context.Movies.Add(movie);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction("GetMovie", new { id = movie.Id }, movie);
+        return CreatedAtAction(nameof(GetMovie), new { id = movie.Id }, movie.ToDto());
     }
 
     // DELETE: api/Movie/5
