@@ -1,6 +1,6 @@
-@movieAPI_v1_HostAddress = http://localhost:5044
+@MovieAPI_HostAddress = http://localhost:5044
 
-GET {{movieAPI_v1_HostAddress}}/weatherforecast/
+GET {{MovieAPI_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###

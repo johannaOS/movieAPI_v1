@@ -1,0 +1,6 @@
+@Movie.Data_HostAddress = http://localhost:5144
+
+GET {{Movie.Data_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

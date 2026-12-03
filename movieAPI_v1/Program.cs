@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
-using movieAPI_v1.Data;
-using movieAPI_v1.Extensions;
+using Movie.Data;
+using Movie.Data.Extensions;
 
-namespace movieAPI_v1
+namespace MovieAPI
 {
     public class Program
     {
