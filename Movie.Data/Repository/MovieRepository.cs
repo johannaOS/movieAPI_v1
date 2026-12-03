@@ -1,6 +1,23 @@
-﻿namespace Movie.Data.Repository
+﻿using Microsoft.EntityFrameworkCore;
+using Movie.Core.DomainContracts;
+using Movie.Core.Models;
+
+namespace Movie.Data.Repository
 {
-    public class MovieRepository
+    public class MovieRepository (MovieContext context): IMovieRepository
     {
+        public async Task<IEnumerable<Movies>> GetAllAsync()
+            => await context.Movies.AsNoTracking().ToListAsync();
+        public async Task<Movies?> GetAsync(int id)
+            => await context.Movies.FindAsync(id);
+        public async Task<bool> AnyAsync(int id)
+            => await context.Movies.AnyAsync(m => m.Id == id);
+        public void Add(Movies movie)
+            => context.Movies.Add(movie);
+        public void Update(Movies movie)
+            => context.Movies.Update(movie);
+        public void Remove(Movies movie)
+            => context.Movies.Remove(movie);
+
     }
 }
