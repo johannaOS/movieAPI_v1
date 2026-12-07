@@ -1,7 +1,7 @@
 ﻿using Movie.Core.Models;
 using Movie.Core.DTOs;
 
-namespace Movie.Data.Mappers
+namespace Movie.Core.Mappers
 {
     public static class MovieMapper
     {
