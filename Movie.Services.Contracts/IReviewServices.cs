@@ -7,6 +7,6 @@ namespace Movie.Services.Contracts
 {
     public interface IReviewServices
     {
-        Task<IEnumerable<ReviewDto>> GetByMovieAsync(int movieId);
+        Task<IReadOnlyList<ReviewDto>> GetByMovieAsync(int movieId);
     }
 }

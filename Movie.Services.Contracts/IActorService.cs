@@ -7,7 +7,7 @@ namespace Movie.Services.Contracts
 {
     public interface IActorService
     {
-        Task<IEnumerable<ActorDto>> GetAllAsync();
+        Task<IReadOnlyList<ActorDto>> GetAllAsync();
         Task<ActorDto?> GetAsync(int id);
     }
 }
