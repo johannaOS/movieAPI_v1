@@ -4,6 +4,8 @@ using Movie.Data;
 using Movie.Data.Extensions;
 using Movie.Data.Repositories;
 using Movie.Data.Repository;
+using Movie.Services;
+using Movie.Services.Contracts;
 
 namespace MovieAPI
 {
@@ -23,6 +25,10 @@ namespace MovieAPI
             builder.Services.AddOpenApi();
 
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+            builder.Services.AddScoped<IMovieService, MovieService>();
+            builder.Services.AddScoped<IReviewService, ReviewService>();
+            builder.Services.AddScoped<IActorService, ActorService>();
+            builder.Services.AddScoped<IServiceManager, ServiceManager>();
 
             var app = builder.Build();
 

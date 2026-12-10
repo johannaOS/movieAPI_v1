@@ -5,13 +5,13 @@ using System.Text;
 
 namespace Movie.Services
 {
-    internal class ServiceManager(
-        IMovieServices movieService,
-        IReviewServices reviewService,
+    public class ServiceManager(
+        IMovieService movieService,
+        IReviewService reviewService,
         IActorService actorService ) : IServiceManager
     {
-        public IMovieServices MovieService => movieService;
-        public IReviewServices ReviewService => reviewService;
+        public IMovieService MovieService => movieService;
+        public IReviewService ReviewService => reviewService;
         public IActorService ActorService => actorService;
     }
 }

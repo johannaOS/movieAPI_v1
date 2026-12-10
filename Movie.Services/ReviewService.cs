@@ -8,7 +8,7 @@ using System.Text;
 
 namespace Movie.Services
 {
-    public class ReviewServices(IUnitOfWork unitOfWork) : IReviewServices
+    public class ReviewService(IUnitOfWork unitOfWork) : IReviewService
     {
         public async Task<IReadOnlyList<ReviewDto>> GetByMovieAsync(int movieId)
         {

@@ -5,7 +5,7 @@ using Movie.Core.DTOs;
 
 namespace Movie.Services.Contracts
 {
-    public interface IReviewServices
+    public interface IReviewService
     {
         Task<IReadOnlyList<ReviewDto>> GetByMovieAsync(int movieId);
     }

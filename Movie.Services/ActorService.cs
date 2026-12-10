@@ -7,7 +7,7 @@ using System.Text;
 
 namespace Movie.Services
 {
-    public class ActorServices(IUnitOfWork unitOfWork) : IActorService
+    public class ActorService(IUnitOfWork unitOfWork) : IActorService
     {
         public async Task<IReadOnlyList<ActorDto>> GetAllAsync()
         {

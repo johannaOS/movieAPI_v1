@@ -9,7 +9,7 @@ using Movie.Services.Contracts;
 
 namespace Movie.Services
 {
-    public class MovieService(IUnitOfWork unitOfWork) : IMovieServices
+    public class MovieService(IUnitOfWork unitOfWork) : IMovieService
     {
         public async Task<IReadOnlyList<MovieDto>> GetAllAsync()
         {
