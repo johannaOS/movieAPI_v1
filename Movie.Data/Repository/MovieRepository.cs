@@ -18,6 +18,16 @@ namespace Movie.Data.Repository
             => context.Movies.Update(movie);
         public void Remove(Movies movie)
             => context.Movies.Remove(movie);
+        public async Task<IReadOnlyList<Movies>> GetPagedAsync(int page, int pageSize)
+            => await context.Movies
+                .AsNoTracking()
+                .OrderBy(m => m.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+        public async Task<int> CountAsync()
+            => await context.Movies.CountAsync();
 
     }
 }

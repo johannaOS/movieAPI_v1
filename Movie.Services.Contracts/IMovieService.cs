@@ -13,5 +13,6 @@ namespace Movie.Services.Contracts
         /// Angående return type bool: tjänsten ska inte veta om något om HTTP, det är controlern som översätter false till 404.
         Task<bool> UpdateAsync(int id, MovieUpdateDto dto); 
         Task <bool> DeleteAsync(int id);
+        Task<PagedResult<MovieDto>> GetPagedAsync(MovieQueryParameters parameters);
     }
 }

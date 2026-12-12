@@ -12,5 +12,7 @@ namespace Movie.Core.DomainContracts
         void Add(Movies movie);
         void Update(Movies movie);
         void Remove(Movies movie);
+        Task<IReadOnlyList<Movies>> GetPagedAsync(int page, int pageSize);
+        Task<int> CountAsync();
     }
 }

@@ -64,5 +64,19 @@ namespace Movie.Services
 
             return true;
         }
+
+        public async Task<PagedResult<MovieDto>> GetPagedAsync(MovieQueryParameters parameters)
+        {
+            var movies = await unitOfWork.Movies.GetPagedAsync(parameters.Page, parameters.PageSize);
+            var totalItems = await unitOfWork.Movies.CountAsync();
+
+            return new PagedResult<MovieDto>
+            {
+                Items = movies.Select(m => m.ToDto()).ToList(),
+                TotalItems = totalItems,
+                CurrentPage = parameters.Page,
+                PageSize = parameters.PageSize
+            };
+        }
     }
 }

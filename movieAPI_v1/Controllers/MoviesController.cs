@@ -5,6 +5,7 @@ using Movie.Core.Mappers;
 using Movie.Core.Models;
 using Movie.Services;
 using Movie.Services.Contracts;
+using System.Text.Json;
 
 namespace MovieAPI.Controllers
 {
@@ -12,13 +13,23 @@ namespace MovieAPI.Controllers
     [ApiController]
     public class MoviesController(IServiceManager serviceManager) : ControllerBase
     {
-        // GET: api/Movie
+        // GET: api/Movies?page=1&pageSize=10
         [HttpGet]
-        public async Task<ActionResult<IReadOnlyList<MovieDto>>> GetMovies()
+        public async Task<ActionResult<IReadOnlyList<MovieDto>>> GetMovies([FromQuery] MovieQueryParameters parameters)
         {
-            var movies = await serviceManager.MovieService.GetAllAsync();
+            var result = await serviceManager.MovieService.GetPagedAsync(parameters);
 
-            return Ok(movies);
+            var metadata = new
+            {
+                result.TotalItems,
+                result.CurrentPage,
+                result.TotalPages,
+                result.PageSize
+            };
+
+            Response.Headers["X-Pagination"] = JsonSerializer.Serialize(metadata);
+
+            return Ok(result.Items);
         }
 
 
