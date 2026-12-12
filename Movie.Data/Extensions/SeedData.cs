@@ -47,6 +47,20 @@ namespace Movie.Data.Extensions
                 }
             };
 
+            //Lägger till fler testfilmer för att testa paging
+            var genres = new[] { "Sci-Fi", "Thriller", "Drama", "Komedi", "Action", "Dokumentär" };
+
+            for (int i = 1; i <= 25; i++)
+            {
+                movies.Add(new Movies
+                {
+                    Title = $"Testfilm {i:00}",
+                    Year = 1990 + i,
+                    Genre = genres[i % genres.Length],
+                    Duration = 80 + i * 2
+                });
+            }
+
             context.Actors.AddRange(actors);
             context.Movies.AddRange(movies);
             context.SaveChanges(); // Nu har alla Id
