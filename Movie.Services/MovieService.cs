@@ -1,11 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Movie.Core.DomainContracts;
+﻿using Movie.Core.DomainContracts;
 using Movie.Core.DTOs;
+using Movie.Core.Exceptions;
 using Movie.Core.Mappers;
 using Movie.Core.Models;
 using Movie.Services.Contracts;
+using System;
+using System.Collections.Generic;
+using System.Text;
 
 namespace Movie.Services
 {
@@ -23,11 +24,14 @@ namespace Movie.Services
         }
         public async Task<MovieDto> CreateAsync(MovieCreateDto dto)
         {
+            var genre = await unitOfWork.Genres.GetAsync(dto.GenreId)
+                ?? throw new GenreNotFoundException(dto.GenreId);        
             var movie = new Movies
             {
                 Title = dto.Title,
                 Year = dto.Year,
-                Genre = dto.Genre,
+                GenreId = genre.Id,
+                Genre = genre,
                 Duration = dto.Duration
             };
 
@@ -39,13 +43,16 @@ namespace Movie.Services
         /// Angående return type bool: tjänsten ska inte veta om något om HTTP, det är controlern som översätter false till 404.
         public async Task<bool> UpdateAsync(int id, MovieUpdateDto dto)
         {
+            var genre = await unitOfWork.Genres.GetAsync(dto.GenreId)
+                ?? throw new GenreNotFoundException(dto.GenreId);
             var movie = await unitOfWork.Movies.GetAsync(id);
             if (movie == null)
                 return false;
 
             movie.Title = dto.Title;
             movie.Year = dto.Year;
-            movie.Genre = dto.Genre;
+            movie.GenreId = genre.Id;
+            movie.Genre = genre;
             movie.Duration = dto.Duration;
 
             unitOfWork.Movies.Update(movie);

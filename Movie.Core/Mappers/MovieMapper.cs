@@ -10,7 +10,7 @@ namespace Movie.Core.Mappers
             Id = movie.Id,
             Title = movie.Title,
             Year = movie.Year,
-            Genre = movie.Genre,
+            Genre = movie.Genre.Name,
             Duration = movie.Duration
         };
     }

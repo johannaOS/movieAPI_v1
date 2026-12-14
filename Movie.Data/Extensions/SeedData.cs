@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Movie.Core.Models;
+using Movie.Data;
 
 namespace Movie.Data.Extensions
 {
@@ -18,7 +19,21 @@ namespace Movie.Data.Extensions
                 return;
             }
 
-            // 1. Skådespelare
+            // 1. Genrer (Documentary är obligatorisk)
+            var genres = new List<Genre>
+            {
+                new Genre { Name = "Documentary" },
+                new Genre { Name = "Sci-Fi" },
+                new Genre { Name = "Thriller" },
+                new Genre { Name = "Drama" },
+                new Genre { Name = "Komedi" },
+                new Genre { Name = "Action" }
+            };
+
+            context.Genres.AddRange(genres);
+            context.SaveChanges();
+
+            // 2. Skådespelare
             var actors = new List<Actor>
             {
                 new Actor { Name = "Anna Lind", BirthYear = 1985 },
@@ -26,46 +41,44 @@ namespace Movie.Data.Extensions
                 new Actor { Name = "Sara Holm", BirthYear = 1990 }
             };
 
-            // 2. Filmer med skådespelare (N:M)
+            // 3. Filmer med genre och skådespelare
             var movies = new List<Movies>
             {
                 new Movies
                 {
                     Title = "Stjärnnatten",
                     Year = 2019,
-                    Genre = "Sci-Fi",
                     Duration = 120,
+                    Genre = genres[1],
                     Actors = new List<Actor> { actors[0], actors[1] }
                 },
                 new Movies
                 {
                     Title = "Skuggan i skogen",
                     Year = 2021,
-                    Genre = "Thriller",
                     Duration = 95,
+                    Genre = genres[2],
                     Actors = new List<Actor> { actors[2] }
                 }
             };
 
-            //Lägger till fler testfilmer för att testa paging
-            var genres = new[] { "Sci-Fi", "Thriller", "Drama", "Komedi", "Action", "Dokumentär" };
-
+            // Lägg till 25 testfilmer för att kunna testa paging
             for (int i = 1; i <= 25; i++)
             {
                 movies.Add(new Movies
                 {
                     Title = $"Testfilm {i:00}",
                     Year = 1990 + i,
-                    Genre = genres[i % genres.Length],
-                    Duration = 80 + i * 2
+                    Duration = 80 + i * 2,
+                    Genre = genres[i % genres.Count]
                 });
             }
 
             context.Actors.AddRange(actors);
             context.Movies.AddRange(movies);
-            context.SaveChanges(); // Nu har alla Id
+            context.SaveChanges();
 
-            // 3. Detaljer (1:1)
+            // 4. Detaljer (1:1)
             var details = new List<MovieDetails>
             {
                 new MovieDetails
@@ -84,7 +97,7 @@ namespace Movie.Data.Extensions
                 }
             };
 
-            // 4. Recensioner (1:M)
+            // 5. Recensioner (1:M)
             var reviews = new List<Review>
             {
                 new Review

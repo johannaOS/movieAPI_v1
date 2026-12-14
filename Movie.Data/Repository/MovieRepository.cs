@@ -7,9 +7,12 @@ namespace Movie.Data.Repository
     public class MovieRepository (MovieContext context): IMovieRepository
     {
         public async Task<IEnumerable<Movies>> GetAllAsync()
-            => await context.Movies.AsNoTracking().ToListAsync();
+            => await context.Movies.AsNoTracking().Include(m => m.Genre).ToListAsync();
+
         public async Task<Movies?> GetAsync(int id)
-            => await context.Movies.FindAsync(id);
+            => await context.Movies
+                .Include(m => m.Genre)
+                .FirstOrDefaultAsync(m => m.Id == id);
         public async Task<bool> AnyAsync(int id)
             => await context.Movies.AnyAsync(m => m.Id == id);
         public void Add(Movies movie)
@@ -24,6 +27,7 @@ namespace Movie.Data.Repository
                 .OrderBy(m => m.Id)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
+                .Include(m => m.Genre)
                 .ToListAsync();
 
         public async Task<int> CountAsync()

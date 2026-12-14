@@ -8,9 +8,12 @@ namespace Movie.Data.Repository
         private IMovieRepository? _movies;
         private IReviewRepository? _reviews;
         private IActorRepository? _actors;
+        private IGenreRepository? _genres;
         public IMovieRepository Movies => _movies ??= new MovieRepository(context);
         public IReviewRepository Reviews => _reviews ??= new ReviewRepository(context);
         public IActorRepository Actors => _actors ??= new ActorRepository(context);
+        public IGenreRepository Genres => _genres ??= new GenreRepository(context);
+
         public async Task CompleteAsync()
             => await context.SaveChangesAsync();
     }

@@ -1,9 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using Movie.Core.DomainContracts;
 using Movie.Core.DTOs;
+using Movie.Core.Exceptions;
 using Movie.Core.Mappers;
-using Movie.Core.Models;
-using Movie.Services;
 using Movie.Services.Contracts;
 using System.Text.Json;
 
@@ -47,19 +45,29 @@ namespace MovieAPI.Controllers
             return movie;
         }
 
-        // PUT: api/Movie/5
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+       
+        // PUT: api/Movies/5
         [HttpPut("{id}")]
         public async Task<IActionResult> PutMovie(int id, MovieUpdateDto dto)
         {
-            var updated = await serviceManager.MovieService.UpdateAsync(id, dto);
-
-            if (!updated)
+            try
             {
-                return NotFound();
-            }
+                var updated = await serviceManager.MovieService.UpdateAsync(id, dto);
 
-            return NoContent();
+                if (!updated)
+                {
+                    return NotFound();
+                }
+
+                return NoContent();
+            }
+            catch (GenreNotFoundException ex)
+            {
+                return Problem(
+                    detail: ex.Message,
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Ogiltig genre");
+            }
         }
 
         // POST: api/Movie
@@ -67,9 +75,19 @@ namespace MovieAPI.Controllers
         [HttpPost]
         public async Task<ActionResult<MovieDto>> PostMovie(MovieCreateDto dto)
         {
-            var created = await serviceManager.MovieService.CreateAsync(dto);
+            try 
+            {
+                var created = await serviceManager.MovieService.CreateAsync(dto);
 
-            return CreatedAtAction(nameof(GetMovie), new { id = created.Id }, created);
+                return CreatedAtAction(nameof(GetMovie), new { id = created.Id }, created);
+            }
+            catch (GenreNotFoundException ex)
+            {
+                return Problem(
+                    detail: ex.Message,
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Ogiltig genre");
+            }
         }
 
         // DELETE: api/Movie/5
