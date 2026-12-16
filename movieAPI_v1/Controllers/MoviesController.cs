@@ -68,6 +68,13 @@ namespace MovieAPI.Controllers
                     statusCode: StatusCodes.Status400BadRequest,
                     title: "Ogiltig genre");
             }
+            catch (BudgetLimitExceedException ex)
+            {
+                return Problem(
+                    detail: ex.Message,
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Ogiltig budget");
+            }
         }
 
         // POST: api/Movie

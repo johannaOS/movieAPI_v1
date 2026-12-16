@@ -12,6 +12,7 @@ namespace Movie.Data.Repository
         public async Task<Movies?> GetAsync(int id)
             => await context.Movies
                 .Include(m => m.Genre)
+                .Include(m => m.Details)
                 .FirstOrDefaultAsync(m => m.Id == id);
         public async Task<bool> AnyAsync(int id)
             => await context.Movies.AnyAsync(m => m.Id == id);
@@ -28,6 +29,7 @@ namespace Movie.Data.Repository
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .Include(m => m.Genre)
+                .Include(m => m.Details)
                 .ToListAsync();
 
         public async Task<int> CountAsync()
@@ -40,7 +42,8 @@ namespace Movie.Data.Repository
             => await context.Movies
                 .Include(m => m.Genre)
                 .Include(m => m.Actors)
-                .FirstOrDefaultAsync(m => m.Id == id);
+                .Include(m => m.Details)
+               .FirstOrDefaultAsync(m => m.Id == id);
 
     }
 }

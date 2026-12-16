@@ -56,6 +56,9 @@ namespace Movie.Services
             var movie = await unitOfWork.Movies.GetAsync(id);
             if (movie == null)
                 return false;
+            //Budgetregeln här
+            if (genre.Name == "Dokumentär" && movie.Details?.Budget > 1000000)
+                throw new BudgetLimitExceedException(movie.Id);
 
             movie.Title = dto.Title;
             movie.Year = dto.Year;
