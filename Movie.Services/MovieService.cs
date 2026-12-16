@@ -24,6 +24,10 @@ namespace Movie.Services
         }
         public async Task<MovieDto> CreateAsync(MovieCreateDto dto)
         {
+            if (await unitOfWork.Movies.TitleExistsAsync(dto.Title))
+            {
+                throw new BusinessRuleException($"Det finns redan en film med titeln '{dto.Title}'.");
+            }
             var genre = await unitOfWork.Genres.GetAsync(dto.GenreId)
                 ?? throw new GenreNotFoundException(dto.GenreId);        
             var movie = new Movies
@@ -43,6 +47,10 @@ namespace Movie.Services
         /// Angående return type bool: tjänsten ska inte veta om något om HTTP, det är controlern som översätter false till 404.
         public async Task<bool> UpdateAsync(int id, MovieUpdateDto dto)
         {
+            if (await unitOfWork.Movies.TitleExistsAsync(dto.Title, id))
+            {
+                throw new BusinessRuleException($"Det finns redan en film med titeln '{dto.Title}'.");
+            }
             var genre = await unitOfWork.Genres.GetAsync(dto.GenreId)
                 ?? throw new GenreNotFoundException(dto.GenreId);
             var movie = await unitOfWork.Movies.GetAsync(id);

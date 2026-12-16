@@ -1,10 +1,8 @@
 ﻿using Movie.Core.DomainContracts;
 using Movie.Core.DTOs;
+using Movie.Core.Exceptions;
+using Movie.Core.Models;
 using Movie.Services.Contracts;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
 
 namespace Movie.Services
 {
@@ -21,6 +19,38 @@ namespace Movie.Services
                 Comment = r.Comment,
                 Rating = r.Rating
             }).ToList();
+        }
+
+        public async Task<ReviewDto?> AddAsync(int movieId, ReviewCreateDto newReviewDto)
+        {
+            var movieExists = await unitOfWork.Movies.AnyAsync(movieId);
+            if (!movieExists)
+                return null;
+
+            var numberOfReviews = await unitOfWork.Reviews.CountByMovieIdAsync(movieId);
+            if (numberOfReviews > 9)
+                throw new BusinessRuleException("Filmen får högst ha 10 recensioner!");
+
+            //Skapa ny Review objekt som kan sparas i databasen
+            var review = new Review
+            {
+                ReviewerName = newReviewDto.ReviewerName,
+                Comment = newReviewDto.Comment,
+                Rating = newReviewDto.Rating,
+                MovieId = movieId
+            };
+            //LÄgg till review-objektet i contexten
+            unitOfWork.Reviews.Add(review);
+            //Uppdatera databasen
+            await unitOfWork.CompleteAsync();
+
+            return new ReviewDto
+            {
+                Id = review.Id,
+                ReviewerName = review.ReviewerName,
+                Comment = review.Comment,
+                Rating = review.Rating
+            }; 
         }
     }
 }

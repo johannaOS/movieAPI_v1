@@ -8,5 +8,7 @@ namespace Movie.Services.Contracts
     public interface IReviewService
     {
         Task<IReadOnlyList<ReviewDto>> GetByMovieAsync(int movieId);
+        Task<ReviewDto?> AddAsync(int movieId, ReviewCreateDto dto);
+
     }
 }

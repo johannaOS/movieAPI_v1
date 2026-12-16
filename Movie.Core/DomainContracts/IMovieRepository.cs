@@ -13,6 +13,8 @@ namespace Movie.Core.DomainContracts
         void Update(Movies movie);
         void Remove(Movies movie);
         Task<IReadOnlyList<Movies>> GetPagedAsync(int page, int pageSize);
-        Task<int> CountAsync();
+        Task<int> CountAsync(); 
+        Task<bool> TitleExistsAsync(string title, int? excludeId = null); // excludeId är för när man vill uppdatera en film och programmet inte ser det som en dublett
+        Task<Movies?> GetWithRelationsAsync(int id);
     }
 }

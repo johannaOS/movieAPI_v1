@@ -1,9 +1,8 @@
 ﻿using Movie.Core.DomainContracts;
 using Movie.Core.DTOs;
 using Movie.Services.Contracts;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Movie.Core.Exceptions;
+using Movie.Core.Models;
 
 namespace Movie.Services
 {
@@ -33,5 +32,31 @@ namespace Movie.Services
                 BirthYear = actor.BirthYear
             };
         }
+        public async Task<ActorDto?> CreateAsync(ActorCreateDto dto, int movieId)
+        {
+            var movie = await unitOfWork.Movies.GetWithRelationsAsync(movieId);
+            if (movie == null)
+                return null; //controllern gör om till 404 fel
+            if (movie.Genre.Name == "Dokumentär" && movie.Actors.Count > 9)
+                throw new ActorLimitExceedException(movieId);
+
+            var actor = new Actor
+            {
+                Name = dto.Name,
+                BirthYear = dto.BirthYear
+            };
+            //updatera movies med actor
+            movie.Actors.Add( actor );
+
+            await unitOfWork.CompleteAsync();
+
+            return new ActorDto
+            {
+                Id = actor.Id,
+                Name = actor.Name,
+                BirthYear = actor.BirthYear
+            };
+        }
+
     }
 }

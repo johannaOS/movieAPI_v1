@@ -9,5 +9,7 @@ namespace Movie.Services.Contracts
     {
         Task<IReadOnlyList<ActorDto>> GetAllAsync();
         Task<ActorDto?> GetAsync(int id);
+        //input: ActorCreateDto, movie id
+        Task<ActorDto?> CreateAsync(ActorCreateDto dto, int movieId);
     }
 }

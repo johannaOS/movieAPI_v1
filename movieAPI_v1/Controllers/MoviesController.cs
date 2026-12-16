@@ -103,5 +103,27 @@ namespace MovieAPI.Controllers
             return NoContent();
         }
 
+        // POST api/movies/{movieId}/actors
+        [HttpPost("{movieId}/actors")]
+        public async Task<ActionResult<ActorDto>> AddActor(ActorCreateDto dto, int movieId)
+        {
+            try
+            {
+                var newActorDto = await serviceManager.ActorService.CreateAsync(dto, movieId);
+                if (newActorDto == null)
+                    return NotFound();
+
+                return Ok(newActorDto); 
+            }
+            catch (ActorLimitExceedException ex) 
+            {
+                return Problem(
+                    detail: ex.Message,
+                    statusCode: StatusCodes.Status400BadRequest, 
+                    title: "Ogiltigt antal skådespelare");
+            }
+
+        }
+
     }
 }

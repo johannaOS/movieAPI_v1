@@ -22,7 +22,7 @@ namespace Movie.Data.Extensions
             // 1. Genrer (Documentary är obligatorisk)
             var genres = new List<Genre>
             {
-                new Genre { Name = "Documentary" },
+                new Genre { Name = "Dokumentär" },
                 new Genre { Name = "Sci-Fi" },
                 new Genre { Name = "Thriller" },
                 new Genre { Name = "Drama" },

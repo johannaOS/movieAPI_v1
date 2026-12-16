@@ -33,5 +33,14 @@ namespace Movie.Data.Repository
         public async Task<int> CountAsync()
             => await context.Movies.CountAsync();
 
+        public async Task<bool> TitleExistsAsync(string title, int? excludeId = null)
+    => await context.Movies.AnyAsync(m => m.Title == title && (excludeId == null || m.Id != excludeId));
+
+        public async Task<Movies?> GetWithRelationsAsync(int id)
+            => await context.Movies
+                .Include(m => m.Genre)
+                .Include(m => m.Actors)
+                .FirstOrDefaultAsync(m => m.Id == id);
+
     }
 }
