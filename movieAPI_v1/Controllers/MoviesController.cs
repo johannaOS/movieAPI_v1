@@ -75,6 +75,13 @@ namespace MovieAPI.Controllers
                     statusCode: StatusCodes.Status400BadRequest,
                     title: "Ogiltig budget");
             }
+            catch (TitleAlreadyExistsException ex)
+            {
+                return Problem(
+                   detail: ex.Message,
+                   statusCode: StatusCodes.Status400BadRequest,
+                   title: "Titeln finns redan");
+            }
         }
 
         // POST: api/Movie
@@ -156,8 +163,11 @@ namespace MovieAPI.Controllers
 
         // PATCH api/movies/{movieId}
         [HttpPatch("{movieId}")]
-        public async Task<IActionResult> PatchMovie(int movieId, JsonPatchDocument<T>)
+        public async Task<IActionResult> PatchMovie(int movieId, JsonPatchDocument<MoviePatchDto> dto)
         {
+            var movie = await serviceManager.MovieService.GetAsync(movieId);
+
+            
             return NotFound();
         }
 

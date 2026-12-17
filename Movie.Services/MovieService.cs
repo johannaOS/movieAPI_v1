@@ -49,7 +49,7 @@ namespace Movie.Services
         {
             if (await unitOfWork.Movies.TitleExistsAsync(dto.Title, id))
             {
-                throw new BusinessRuleException($"Det finns redan en film med titeln '{dto.Title}'.");
+                throw new TitleAlreadyExistsException(dto.Title);
             }
             var genre = await unitOfWork.Genres.GetAsync(dto.GenreId)
                 ?? throw new GenreNotFoundException(dto.GenreId);
@@ -96,5 +96,55 @@ namespace Movie.Services
                 PageSize = parameters.PageSize
             };
         }
+
+        public async Task<MoviePatchDto?> GetWithRelationsForPatchAsync(int id)
+        {
+            var movie = await unitOfWork.Movies.GetWithRelationsAsync(id);
+
+            if (movie == null)
+                return null;
+
+            return new MoviePatchDto
+            {
+                Title = movie.Title,
+                Year = movie.Year,
+                GenreId = movie.GenreId,
+                Duration = movie.Duration,
+                Details = 
+                {
+                    Budget = movie.Details?.Budget ?? 0,
+                    Synopsis = movie.Details?.Synopsis ?? "",
+                    Language = movie.Details?.Language ?? ""
+                }
+
+            };
+        }
+
+        /*public async Task<bool> PatchAsync(int id, MoviePatchDto dto)
+        {
+            if (await unitOfWork.Movies.TitleExistsAsync(dto.Title, id))
+            {
+                throw new TitleAlreadyExistsException(dto.Title);
+            }
+            var genre = await unitOfWork.Genres.GetAsync(dto.GenreId)
+                ?? throw new GenreNotFoundException(dto.GenreId);
+            var movie = await unitOfWork.Movies.GetAsync(id);
+            if (movie == null)
+                return false;
+            //Budgetregeln här
+            if (genre.Name == "Dokumentär" && movie.Details?.Budget > 1000000)
+                throw new BudgetLimitExceededException(movie.Id);
+
+            movie.Title = dto.Title;
+            movie.Year = dto.Year;
+            movie.GenreId = genre.Id;
+            movie.Genre = genre;
+            movie.Duration = dto.Duration;
+
+            unitOfWork.Movies.Update(movie);
+            await unitOfWork.CompleteAsync();
+
+            return true;
+        }*/
     }
 }
