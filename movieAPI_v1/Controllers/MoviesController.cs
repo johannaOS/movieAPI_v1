@@ -68,7 +68,7 @@ namespace MovieAPI.Controllers
                     statusCode: StatusCodes.Status400BadRequest,
                     title: "Ogiltig genre");
             }
-            catch (BudgetLimitExceedException ex)
+            catch (BudgetLimitExceededException ex)
             {
                 return Problem(
                     detail: ex.Message,
@@ -122,12 +122,34 @@ namespace MovieAPI.Controllers
 
                 return Ok(newActorDto); 
             }
-            catch (ActorLimitExceedException ex) 
+            catch (ActorLimitExceededException ex) 
             {
                 return Problem(
                     detail: ex.Message,
                     statusCode: StatusCodes.Status400BadRequest, 
                     title: "Ogiltigt antal skådespelare");
+            }
+
+        }
+
+        // POST api/movies/{movieId}/reviews
+        [HttpPost("{movieId}/reviews")]
+        public async Task<ActionResult<ReviewDto>> AddReview(ReviewCreateDto dto, int movieId)
+        {
+            try
+            {
+                var newReviewDto = await serviceManager.ReviewService.AddAsync(movieId, dto);
+                if (newReviewDto == null)
+                    return NotFound();
+
+                return Ok(newReviewDto);
+            }
+            catch (ReviewLimitExceededException ex)
+            {
+                return Problem(
+                    detail: ex.Message,
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Gräns för reviews nådd");
             }
 
         }

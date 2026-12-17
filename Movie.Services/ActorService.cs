@@ -38,7 +38,7 @@ namespace Movie.Services
             if (movie == null)
                 return null; //controllern gör om till 404 fel
             if (movie.Genre.Name == "Dokumentär" && movie.Actors.Count > 9)
-                throw new ActorLimitExceedException(movieId);
+                throw new ActorLimitExceededException(movieId);
 
             var actor = new Actor
             {

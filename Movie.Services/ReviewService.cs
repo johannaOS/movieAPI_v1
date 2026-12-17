@@ -29,7 +29,7 @@ namespace Movie.Services
 
             var numberOfReviews = await unitOfWork.Reviews.CountByMovieIdAsync(movieId);
             if (numberOfReviews > 9)
-                throw new BusinessRuleException("Filmen får högst ha 10 recensioner!");
+                throw new ReviewLimitExceededException();
 
             //Skapa ny Review objekt som kan sparas i databasen
             var review = new Review

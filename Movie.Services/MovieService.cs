@@ -58,7 +58,7 @@ namespace Movie.Services
                 return false;
             //Budgetregeln här
             if (genre.Name == "Dokumentär" && movie.Details?.Budget > 1000000)
-                throw new BudgetLimitExceedException(movie.Id);
+                throw new BudgetLimitExceededException(movie.Id);
 
             movie.Title = dto.Title;
             movie.Year = dto.Year;
