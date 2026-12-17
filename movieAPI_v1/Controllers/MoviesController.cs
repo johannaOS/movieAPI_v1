@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Movie.Core.DTOs;
 using Movie.Core.Exceptions;
-using Movie.Core.Mappers;
 using Movie.Services.Contracts;
 using System.Text.Json;
+using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 
 namespace MovieAPI.Controllers
 {
@@ -152,6 +152,13 @@ namespace MovieAPI.Controllers
                     title: "Gräns för reviews nådd");
             }
 
+        }
+
+        // PATCH api/movies/{movieId}
+        [HttpPatch("{movieId}")]
+        public async Task<IActionResult> PatchMovie(int movieId, JsonPatchDocument<T>)
+        {
+            return NotFound();
         }
 
     }
