@@ -1,4 +1,5 @@
-﻿using Movie.Core.Models;
+﻿using Movie.Core.DTOs;
+using Movie.Core.Models;
 
 namespace Movie.Core.DomainContracts
 {
@@ -16,5 +17,6 @@ namespace Movie.Core.DomainContracts
         Task<int> CountAsync(); 
         Task<bool> TitleExistsAsync(string title, int? excludeId = null); // excludeId är för när man vill uppdatera en film och programmet inte ser det som en dublett
         Task<Movies?> GetWithRelationsAsync(int id);
+
     }
 }

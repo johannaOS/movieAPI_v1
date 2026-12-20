@@ -14,5 +14,8 @@ namespace Movie.Services.Contracts
         Task<bool> UpdateAsync(int id, MovieUpdateDto dto); 
         Task <bool> DeleteAsync(int id);
         Task<PagedResult<MovieDto>> GetPagedAsync(MovieQueryParameters parameters);
+        Task<MoviePatchDto?> GetWithRelationsForPatchAsync(int id);
+        Task<bool> PatchAsync(int id, MoviePatchDto dto);
+
     }
 }

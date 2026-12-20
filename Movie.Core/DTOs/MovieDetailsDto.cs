@@ -2,7 +2,7 @@
 
 namespace Movie.Core.DTOs
 {
-    public class MovieDetailDto
+    public class MovieDetailsDto
     {
         [StringLength(1000)]
         public string Synopsis { get; set; } = "";

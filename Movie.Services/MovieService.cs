@@ -26,7 +26,7 @@ namespace Movie.Services
         {
             if (await unitOfWork.Movies.TitleExistsAsync(dto.Title))
             {
-                throw new BusinessRuleException($"Det finns redan en film med titeln '{dto.Title}'.");
+                throw new TitleAlreadyExistsException(dto.Title);
             }
             var genre = await unitOfWork.Genres.GetAsync(dto.GenreId)
                 ?? throw new GenreNotFoundException(dto.GenreId);        
@@ -120,7 +120,7 @@ namespace Movie.Services
             };
         }
 
-        /*public async Task<bool> PatchAsync(int id, MoviePatchDto dto)
+        public async Task<bool> PatchAsync(int id, MoviePatchDto dto)
         {
             if (await unitOfWork.Movies.TitleExistsAsync(dto.Title, id))
             {
@@ -128,23 +128,29 @@ namespace Movie.Services
             }
             var genre = await unitOfWork.Genres.GetAsync(dto.GenreId)
                 ?? throw new GenreNotFoundException(dto.GenreId);
+            
+            if (genre.Name == "Dokumentär" && dto.Details.Budget > 1000000)
+                throw new BudgetLimitExceededException(id);
+
             var movie = await unitOfWork.Movies.GetAsync(id);
-            if (movie == null)
-                return false;
-            //Budgetregeln här
-            if (genre.Name == "Dokumentär" && movie.Details?.Budget > 1000000)
-                throw new BudgetLimitExceededException(movie.Id);
+            if (movie != null)
+            {
+                movie.Title = dto.Title;
+                movie.Year = dto.Year;
+                movie.GenreId = dto.GenreId;
+                movie.Duration = dto.Duration;
 
-            movie.Title = dto.Title;
-            movie.Year = dto.Year;
-            movie.GenreId = genre.Id;
-            movie.Genre = genre;
-            movie.Duration = dto.Duration;
+                movie.Details ??= new(); //skapar ny om null
+                movie.Details.Synopsis = dto.Details.Synopsis;
+                movie.Details.Budget = dto.Details.Budget;
+                movie.Details.Language = dto.Details.Language;
 
-            unitOfWork.Movies.Update(movie);
-            await unitOfWork.CompleteAsync();
+                unitOfWork.Movies.Update(movie);
+                await unitOfWork.CompleteAsync();
+                return true;
+            }
+            return false;
+        }
 
-            return true;
-        }*/
-    }
+     }
 }

@@ -102,6 +102,13 @@ namespace MovieAPI.Controllers
                     statusCode: StatusCodes.Status400BadRequest,
                     title: "Ogiltig genre");
             }
+            catch (TitleAlreadyExistsException ex)
+            {
+                return Problem(
+                   detail: ex.Message,
+                   statusCode: StatusCodes.Status400BadRequest,
+                   title: "Titeln finns redan");
+            }
         }
 
         // DELETE: api/Movie/5
@@ -163,12 +170,59 @@ namespace MovieAPI.Controllers
 
         // PATCH api/movies/{movieId}
         [HttpPatch("{movieId}")]
-        public async Task<IActionResult> PatchMovie(int movieId, JsonPatchDocument<MoviePatchDto> dto)
+        public async Task<IActionResult> PatchMovie(int movieId, JsonPatchDocument<MoviePatchDto> patchDocument)
         {
-            var movie = await serviceManager.MovieService.GetAsync(movieId);
-
+            var movieForPatch = await serviceManager.MovieService.GetWithRelationsForPatchAsync(movieId);
+            if (movieForPatch == null)
+                return NotFound();
             
-            return NotFound();
+            // 1. Applicera patchen. Fel i själva patchen, som en sökväg som inte finns,
+            //    läggs i ModelState i stället för att kasta ett undantag.
+            patchDocument.ApplyTo(movieForPatch, error =>
+            {
+                ModelState.AddModelError(error.AffectedObject.GetType().Name, error.ErrorMessage);
+            });
+
+            // 2. Kör valideringsattributen ([Required], [Range] osv.) på den patchade DTO:n.
+            //    Felen hamnar också i ModelState.
+            TryValidateModel(movieForPatch);
+
+            // 3. Om något fel finns, svara 400 innan servicen anropas.
+            if (!ModelState.IsValid)
+                return ValidationProblem(ModelState);
+
+            try
+            {
+                var patched = await serviceManager.MovieService.PatchAsync(movieId, movieForPatch);
+                if (!patched)
+                {
+                    return NotFound();
+                }
+
+                return NoContent();
+            }
+            catch (GenreNotFoundException ex)
+            {
+                return Problem(
+                    detail: ex.Message,
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Ogiltig genre");
+            }
+            catch (BudgetLimitExceededException ex)
+            {
+                return Problem(
+                    detail: ex.Message,
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Ogiltig budget");
+            }
+            catch (TitleAlreadyExistsException ex)
+            {
+                return Problem(
+                   detail: ex.Message,
+                   statusCode: StatusCodes.Status400BadRequest,
+                   title: "Titeln finns redan");
+            }
+
         }
 
     }
