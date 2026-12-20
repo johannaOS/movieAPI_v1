@@ -4,8 +4,9 @@ using Movie.Core.Exceptions;
 using Movie.Services.Contracts;
 using System.Text.Json;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
+using Movie.Data;
 
-namespace MovieAPI.Controllers
+namespace Movie.Presentation
 {
     [Route("api/[controller]")]
     [ApiController]

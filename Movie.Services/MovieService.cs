@@ -47,15 +47,16 @@ namespace Movie.Services
         /// Angående return type bool: tjänsten ska inte veta om något om HTTP, det är controlern som översätter false till 404.
         public async Task<bool> UpdateAsync(int id, MovieUpdateDto dto)
         {
+            
+            var movie = await unitOfWork.Movies.GetAsync(id);
+            if (movie == null)
+                return false;
             if (await unitOfWork.Movies.TitleExistsAsync(dto.Title, id))
             {
                 throw new TitleAlreadyExistsException(dto.Title);
             }
             var genre = await unitOfWork.Genres.GetAsync(dto.GenreId)
                 ?? throw new GenreNotFoundException(dto.GenreId);
-            var movie = await unitOfWork.Movies.GetAsync(id);
-            if (movie == null)
-                return false;
             //Budgetregeln här
             if (genre.Name == "Dokumentär" && movie.Details?.Budget > 1000000)
                 throw new BudgetLimitExceededException(movie.Id);

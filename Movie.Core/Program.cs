@@ -1,5 +1,5 @@
-
-namespace Movie.Core
+﻿
+namespace Movie.Presentation
 {
     public class Program
     {
