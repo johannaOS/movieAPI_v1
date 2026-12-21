@@ -19,11 +19,11 @@ namespace Movie.Services
                 BirthYear = a.BirthYear
             }).ToList();
         }
-        public async Task<ActorDto?> GetAsync(int id)
+        public async Task<ActorDto> GetAsync(int id)
         {
             var actor = await unitOfWork.Actors.GetAsync(id);
             if (actor == null)
-                return null;
+                throw new NotFoundException(nameof(Actor), id);
 
             return new ActorDto
             {
@@ -32,11 +32,11 @@ namespace Movie.Services
                 BirthYear = actor.BirthYear
             };
         }
-        public async Task<ActorDto?> CreateAsync(ActorCreateDto dto, int movieId)
+        public async Task<ActorDto> CreateAsync(ActorCreateDto dto, int movieId)
         {
             var movie = await unitOfWork.Movies.GetWithRelationsAsync(movieId);
             if (movie == null)
-                return null; //controllern gör om till 404 fel
+                throw new NotFoundException(nameof(Movies), movieId);
             if (movie.Genre.Name == "Dokumentär" && movie.Actors.Count > 9)
                 throw new ActorLimitExceededException(movieId);
 

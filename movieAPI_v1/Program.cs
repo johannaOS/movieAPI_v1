@@ -6,6 +6,7 @@ using Movie.Data.Repositories;
 using Movie.Data.Repository;
 using Movie.Services;
 using Movie.Services.Contracts;
+using MovieAPI.Middleware;
 
 namespace MovieAPI
 {
@@ -14,6 +15,7 @@ namespace MovieAPI
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+
             var connectionString = builder.Configuration.GetConnectionString("MovieContext") ?? throw new InvalidOperationException("Connection string 'MovieContext' not found.");
 
             builder.Services.AddDbContext<MovieContext>(options => options.UseSqlServer(connectionString));
@@ -33,6 +35,8 @@ namespace MovieAPI
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
+            app.UseMiddleware<ExceptionHandlingMiddleware>();
+
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();

@@ -21,11 +21,11 @@ namespace Movie.Services
             }).ToList();
         }
 
-        public async Task<ReviewDto?> AddAsync(int movieId, ReviewCreateDto newReviewDto)
+        public async Task<ReviewDto> AddAsync(int movieId, ReviewCreateDto newReviewDto)
         {
             var movieExists = await unitOfWork.Movies.AnyAsync(movieId);
             if (!movieExists)
-                return null;
+                throw new NotFoundException(nameof(Movies), movieId);
 
             var numberOfReviews = await unitOfWork.Reviews.CountByMovieIdAsync(movieId);
             if (numberOfReviews > 9)

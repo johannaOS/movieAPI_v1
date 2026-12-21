@@ -17,10 +17,12 @@ namespace Movie.Services
             var movies = await unitOfWork.Movies.GetAllAsync();
             return movies.Select(m => m.ToDto()).ToList();
         }
-        public async Task<MovieDto?> GetAsync(int id)
+        public async Task<MovieDto> GetAsync(int id)
         {
             var movie = await unitOfWork.Movies.GetAsync(id);
-            return movie?.ToDto(); //null-conditional operatorn. returnerar null om " var movie" är null, och skapar inte en dto, om den inte är null anropas ToDto()
+            if (movie == null)
+                throw new NotFoundException(nameof(Movies), id);
+            return movie.ToDto();         
         }
         public async Task<MovieDto> CreateAsync(MovieCreateDto dto)
         {
@@ -45,12 +47,12 @@ namespace Movie.Services
             return movie.ToDto();
         }
         /// Angående return type bool: tjänsten ska inte veta om något om HTTP, det är controlern som översätter false till 404.
-        public async Task<bool> UpdateAsync(int id, MovieUpdateDto dto)
+        public async Task UpdateAsync(int id, MovieUpdateDto dto)
         {
-            
             var movie = await unitOfWork.Movies.GetAsync(id);
             if (movie == null)
-                return false;
+                throw new NotFoundException(nameof(Movies), id);
+
             if (await unitOfWork.Movies.TitleExistsAsync(dto.Title, id))
             {
                 throw new TitleAlreadyExistsException(dto.Title);
@@ -69,19 +71,15 @@ namespace Movie.Services
 
             unitOfWork.Movies.Update(movie);
             await unitOfWork.CompleteAsync();
-
-            return true;
         }
-        public async Task<bool> DeleteAsync(int id)
+        public async Task DeleteAsync(int id)
         {
             var movie = await unitOfWork.Movies.GetAsync(id);
             if (movie == null)
-                return false;
+                throw new NotFoundException(nameof(Movies), id);
 
             unitOfWork.Movies.Remove(movie);
             await unitOfWork.CompleteAsync();
-
-            return true;
         }
 
         public async Task<PagedResult<MovieDto>> GetPagedAsync(MovieQueryParameters parameters)
@@ -98,12 +96,12 @@ namespace Movie.Services
             };
         }
 
-        public async Task<MoviePatchDto?> GetWithRelationsForPatchAsync(int id)
+        public async Task<MoviePatchDto> GetWithRelationsForPatchAsync(int id)
         {
             var movie = await unitOfWork.Movies.GetWithRelationsAsync(id);
 
             if (movie == null)
-                return null;
+                throw new NotFoundException(nameof(Movies), id);
 
             return new MoviePatchDto
             {
@@ -121,7 +119,7 @@ namespace Movie.Services
             };
         }
 
-        public async Task<bool> PatchAsync(int id, MoviePatchDto dto)
+        public async Task PatchAsync(int id, MoviePatchDto dto)
         {
             if (await unitOfWork.Movies.TitleExistsAsync(dto.Title, id))
             {
@@ -134,23 +132,21 @@ namespace Movie.Services
                 throw new BudgetLimitExceededException(id);
 
             var movie = await unitOfWork.Movies.GetAsync(id);
-            if (movie != null)
-            {
-                movie.Title = dto.Title;
-                movie.Year = dto.Year;
-                movie.GenreId = dto.GenreId;
-                movie.Duration = dto.Duration;
+            if (movie == null)
+                throw new NotFoundException(nameof(Movies), id);
 
-                movie.Details ??= new(); //skapar ny om null
-                movie.Details.Synopsis = dto.Details.Synopsis;
-                movie.Details.Budget = dto.Details.Budget;
-                movie.Details.Language = dto.Details.Language;
+            movie.Title = dto.Title;
+            movie.Year = dto.Year;
+            movie.GenreId = dto.GenreId;
+            movie.Duration = dto.Duration;
 
-                unitOfWork.Movies.Update(movie);
-                await unitOfWork.CompleteAsync();
-                return true;
-            }
-            return false;
+            movie.Details ??= new(); //skapar ny om null
+            movie.Details.Synopsis = dto.Details.Synopsis;
+            movie.Details.Budget = dto.Details.Budget;
+            movie.Details.Language = dto.Details.Language;
+
+            unitOfWork.Movies.Update(movie);
+            await unitOfWork.CompleteAsync();
         }
 
      }

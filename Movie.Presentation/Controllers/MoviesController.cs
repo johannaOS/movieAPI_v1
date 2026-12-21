@@ -4,7 +4,6 @@ using Movie.Core.Exceptions;
 using Movie.Services.Contracts;
 using System.Text.Json;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
-using Movie.Data;
 
 namespace Movie.Presentation
 {
@@ -38,11 +37,6 @@ namespace Movie.Presentation
         {
             var movie = await serviceManager.MovieService.GetAsync(id);
 
-            if (movie == null)
-            {
-                return NotFound();
-            }
-
             return movie;
         }
 
@@ -51,38 +45,10 @@ namespace Movie.Presentation
         [HttpPut("{id}")]
         public async Task<IActionResult> PutMovie(int id, MovieUpdateDto dto)
         {
-            try
-            {
-                var updated = await serviceManager.MovieService.UpdateAsync(id, dto);
+            await serviceManager.MovieService.UpdateAsync(id, dto);
 
-                if (!updated)
-                {
-                    return NotFound();
-                }
+            return NoContent();
 
-                return NoContent();
-            }
-            catch (GenreNotFoundException ex)
-            {
-                return Problem(
-                    detail: ex.Message,
-                    statusCode: StatusCodes.Status400BadRequest,
-                    title: "Ogiltig genre");
-            }
-            catch (BudgetLimitExceededException ex)
-            {
-                return Problem(
-                    detail: ex.Message,
-                    statusCode: StatusCodes.Status400BadRequest,
-                    title: "Ogiltig budget");
-            }
-            catch (TitleAlreadyExistsException ex)
-            {
-                return Problem(
-                   detail: ex.Message,
-                   statusCode: StatusCodes.Status400BadRequest,
-                   title: "Titeln finns redan");
-            }
         }
 
         // POST: api/Movie
@@ -90,37 +56,17 @@ namespace Movie.Presentation
         [HttpPost]
         public async Task<ActionResult<MovieDto>> PostMovie(MovieCreateDto dto)
         {
-            try 
-            {
-                var created = await serviceManager.MovieService.CreateAsync(dto);
+            var created = await serviceManager.MovieService.CreateAsync(dto);
 
-                return CreatedAtAction(nameof(GetMovie), new { id = created.Id }, created);
-            }
-            catch (GenreNotFoundException ex)
-            {
-                return Problem(
-                    detail: ex.Message,
-                    statusCode: StatusCodes.Status400BadRequest,
-                    title: "Ogiltig genre");
-            }
-            catch (TitleAlreadyExistsException ex)
-            {
-                return Problem(
-                   detail: ex.Message,
-                   statusCode: StatusCodes.Status400BadRequest,
-                   title: "Titeln finns redan");
-            }
+            return CreatedAtAction(nameof(GetMovie), new { id = created.Id }, created);
+
         }
 
         // DELETE: api/Movie/5
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteMovie(int id)
         {
-            var deleted = await serviceManager.MovieService.DeleteAsync(id);
-            if (!deleted)
-            {
-                return NotFound();
-            }
+            await serviceManager.MovieService.DeleteAsync(id);
 
             return NoContent();
         }
@@ -129,44 +75,22 @@ namespace Movie.Presentation
         [HttpPost("{movieId}/actors")]
         public async Task<ActionResult<ActorDto>> AddActor(ActorCreateDto dto, int movieId)
         {
-            try
-            {
-                var newActorDto = await serviceManager.ActorService.CreateAsync(dto, movieId);
-                if (newActorDto == null)
-                    return NotFound();
+            var newActorDto = await serviceManager.ActorService.CreateAsync(dto, movieId);
+            if (newActorDto == null)
+                return NotFound();
 
-                return Ok(newActorDto); 
-            }
-            catch (ActorLimitExceededException ex) 
-            {
-                return Problem(
-                    detail: ex.Message,
-                    statusCode: StatusCodes.Status400BadRequest, 
-                    title: "Ogiltigt antal skådespelare");
-            }
-
+            return Ok(newActorDto); 
         }
 
         // POST api/movies/{movieId}/reviews
         [HttpPost("{movieId}/reviews")]
         public async Task<ActionResult<ReviewDto>> AddReview(ReviewCreateDto dto, int movieId)
         {
-            try
-            {
-                var newReviewDto = await serviceManager.ReviewService.AddAsync(movieId, dto);
-                if (newReviewDto == null)
-                    return NotFound();
+            var newReviewDto = await serviceManager.ReviewService.AddAsync(movieId, dto);
+            if (newReviewDto == null)
+                return NotFound();
 
-                return Ok(newReviewDto);
-            }
-            catch (ReviewLimitExceededException ex)
-            {
-                return Problem(
-                    detail: ex.Message,
-                    statusCode: StatusCodes.Status400BadRequest,
-                    title: "Gräns för reviews nådd");
-            }
-
+            return Ok(newReviewDto);
         }
 
         // PATCH api/movies/{movieId}
@@ -174,8 +98,6 @@ namespace Movie.Presentation
         public async Task<IActionResult> PatchMovie(int movieId, JsonPatchDocument<MoviePatchDto> patchDocument)
         {
             var movieForPatch = await serviceManager.MovieService.GetWithRelationsForPatchAsync(movieId);
-            if (movieForPatch == null)
-                return NotFound();
             
             // 1. Applicera patchen. Fel i själva patchen, som en sökväg som inte finns,
             //    läggs i ModelState i stället för att kasta ett undantag.
@@ -192,38 +114,9 @@ namespace Movie.Presentation
             if (!ModelState.IsValid)
                 return ValidationProblem(ModelState);
 
-            try
-            {
-                var patched = await serviceManager.MovieService.PatchAsync(movieId, movieForPatch);
-                if (!patched)
-                {
-                    return NotFound();
-                }
+            await serviceManager.MovieService.PatchAsync(movieId, movieForPatch);
 
-                return NoContent();
-            }
-            catch (GenreNotFoundException ex)
-            {
-                return Problem(
-                    detail: ex.Message,
-                    statusCode: StatusCodes.Status400BadRequest,
-                    title: "Ogiltig genre");
-            }
-            catch (BudgetLimitExceededException ex)
-            {
-                return Problem(
-                    detail: ex.Message,
-                    statusCode: StatusCodes.Status400BadRequest,
-                    title: "Ogiltig budget");
-            }
-            catch (TitleAlreadyExistsException ex)
-            {
-                return Problem(
-                   detail: ex.Message,
-                   statusCode: StatusCodes.Status400BadRequest,
-                   title: "Titeln finns redan");
-            }
-
+            return NoContent();
         }
 
     }
