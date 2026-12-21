@@ -1,0 +1,11 @@
+Reflektera över:
+• Hur skiljer sig detta från tidigare övningar?
+Svar: Om man med "detta" avser Clean architecture så skiljer sig denna övning mycket. Här skapades flera olika projekt i samma lösning, där varje projekt representerar ett lager.
+Man behövde skapa interfaces för att "kommunicera" mellan lagren, och olika funktioner fick höra hemma i olika projekt. Det blev då lite tydligare det som är själva grejen med clean architecture,
+att hela lösningen inte vara exponerad till allt, utan att varje lager endast behöver kommunicera med de de har beroende av.
+• Vad är fördelarna med flerlagerarkitektur?
+Svar: fördelarna är oberoendet man skapar mellan lagren. T ex kunde jag testa funktioner i MovieService-klassen bara genom interface av MovieRepository och UnitofWork.
+Om man skulle implementera en "riktig" databas så är det inget i resten av koden som behöver ändras.
+• Hur kan du använda detta i ett riktigt projekt?
+Svar: Jag tror att det framför allt är nyttigt att ha gjort ett projekt i den här arkitekturen så att man känner igen den om man kommer till en arbetsplats där den används.
+I övrigt, om jag skulle implementera en "riktig" databas så är det inget i resten av koden som behöver ändras förutom just databasinställningarna.
